@@ -1,0 +1,413 @@
+// "use client";
+
+// import { useState, useEffect } from "react";
+// import { ChevronLeft, ChevronRight, ChevronDown } from "lucide-react";
+// import { cn } from "@/lib/utils";
+
+// // Define the date range data type
+// type DateRangeData = {
+//   startDate: Date;
+//   endDate: Date;
+//   startTime: string;
+//   endTime: string;
+// };
+
+// type DatePickerProps = {
+//   initialData?: DateRangeData;
+//   onChange?: (values: DateRangeData) => void;
+// };
+
+// export function DateRangePicker({
+//   initialData = {
+//     startDate: new Date(2024, 9, 29), // October 29, 2024
+//     endDate: new Date(2024, 9, 31), // October 31, 2024
+//     startTime: "07:00 AM",
+//     endTime: "10:30 AM"
+//   },
+//   onChange,
+// }: DatePickerProps) {
+//   const [startDate, setStartDate] = useState<Date>(initialData.startDate);
+//   const [endDate, setEndDate] = useState<Date>(initialData.endDate);
+//   const [startTime, setStartTime] = useState<string>(initialData.startTime);
+//   const [endTime, setEndTime] = useState<string>(initialData.endTime);
+  
+//   // Single state for dropdown visibility: null (closed), "start" or "end"
+//   const [activeDropdown, setActiveDropdown] = useState<"start" | "end" | null>(null);
+  
+//   const initialMonthOffset =
+//     initialData.startDate.getMonth() - new Date().getMonth();
+//   const [currentMonthOffset, setCurrentMonthOffset] =
+//     useState<number>(initialMonthOffset);
+
+//   // Add event listener for Enter key
+//   useEffect(() => {
+//     const handleKeyDown = (event: KeyboardEvent) => {
+//       if (event.key === "Enter" && activeDropdown !== null) {
+//         confirmSelection();
+//       }
+//     };
+
+//     window.addEventListener("keydown", handleKeyDown);
+//     return () => {
+//       window.removeEventListener("keydown", handleKeyDown);
+//     };
+//   }, [activeDropdown, startDate, endDate, startTime, endTime]);
+
+//   // Function to confirm selection and close dropdown
+//   const confirmSelection = () => {
+//     setActiveDropdown(null);
+    
+//     if (onChange) {
+//       onChange({
+//         startDate,
+//         endDate,
+//         startTime,
+//         endTime,
+//       });
+//     }
+//   };
+
+//   // Get current year
+//   const currentYear = new Date().getFullYear();
+
+//   // Function to format date as "Month Day"
+//   const formatDate = (date: Date): string => {
+//     return date.toLocaleDateString("en-US", {
+//       month: "long",
+//       day: "numeric",
+//     });
+//   };
+
+//   // Function to get month name
+//   const getMonthName = (monthIndex: number): string => {
+//     const date = new Date();
+//     date.setMonth(monthIndex);
+//     return date.toLocaleDateString("en-US", { month: "long" });
+//   };
+
+//   // Function to get days in month
+//   const getDaysInMonth = (year: number, month: number): number => {
+//     return new Date(year, month + 1, 0).getDate();
+//   };
+
+//   // Function to get day of week (0 = Monday, 6 = Sunday in our UI)
+//   const getDayOfWeek = (year: number, month: number, day: number): number => {
+//     const dayOfWeek = new Date(year, month, day).getDay();
+//     // Convert Sunday (0) to 6, and others to 0-5
+//     return dayOfWeek === 0 ? 6 : dayOfWeek - 1;
+//   };
+
+//   // Function to generate calendar data
+//   const generateCalendarData = (year: number, monthOffset: number) => {
+//     const baseDate = new Date();
+//     baseDate.setMonth(baseDate.getMonth() + monthOffset);
+
+//     const currentMonth = baseDate.getMonth();
+//     const currentMonthYear = baseDate.getFullYear();
+
+//     const nextMonthDate = new Date(currentMonthYear, currentMonth + 1);
+//     const nextMonth = nextMonthDate.getMonth();
+//     const nextMonthYear = nextMonthDate.getFullYear();
+
+//     const getPrevMonthInfo = (month: number, year: number) => {
+//       const prevDate = new Date(year, month - 1);
+//       const prevMonth = prevDate.getMonth();
+//       const prevMonthYear = prevDate.getFullYear();
+//       const daysInPrevMonth = getDaysInMonth(prevMonthYear, prevMonth);
+//       return { prevMonth, prevMonthYear, daysInPrevMonth };
+//     };
+
+//     const currentPrev = getPrevMonthInfo(currentMonth, currentMonthYear);
+//     const nextPrev = getPrevMonthInfo(nextMonth, nextMonthYear);
+
+//     return {
+//       currentMonth: {
+//         name: getMonthName(currentMonth),
+//         year: currentMonthYear,
+//         days: getDaysInMonth(currentMonthYear, currentMonth),
+//         firstDay: getDayOfWeek(currentMonthYear, currentMonth, 1),
+//         prevMonthDays: currentPrev.daysInPrevMonth,
+//         prevMonth: currentPrev.prevMonth,
+//         prevMonthYear: currentPrev.prevMonthYear,
+//         index: currentMonth,
+//       },
+//       nextMonth: {
+//         name: getMonthName(nextMonth),
+//         year: nextMonthYear,
+//         days: getDaysInMonth(nextMonthYear, nextMonth),
+//         firstDay: getDayOfWeek(nextMonthYear, nextMonth, 1),
+//         prevMonthDays: nextPrev.daysInPrevMonth,
+//         prevMonth: nextPrev.prevMonth,
+//         prevMonthYear: nextPrev.prevMonthYear,
+//         index: nextMonth,
+//       },
+//     };
+//   };
+
+//   const calendarData = generateCalendarData(currentYear, currentMonthOffset);
+
+//   // Function to check if a date is selected
+//   const isDateSelected = (date: Date): boolean => {
+//     const d = normalize(date);
+//     return (
+//       d.getTime() === normalize(startDate).getTime() ||
+//       (endDate && d.getTime() === normalize(endDate).getTime())
+//     );
+//   };
+
+//   // Function to check if a date is in the selected range
+//   const normalize = (d: Date) =>
+//     new Date(d.getFullYear(), d.getMonth(), d.getDate());
+//   const isDateInRange = (date: Date): boolean => {
+//     const d = normalize(date);
+//     return d > normalize(startDate) && d < normalize(endDate);
+//   };
+
+//   // Function to check if a date is today
+//   const isToday = (date: Date): boolean => {
+//     const today = new Date();
+//     return (
+//       date.getDate() === today.getDate() &&
+//       date.getMonth() === today.getMonth() &&
+//       date.getFullYear() === today.getFullYear()
+//     );
+//   };
+
+//   // Function to handle date selection
+//   const handleDateSelect = (date: Date) => {
+//     if (!startDate || endDate.getTime() !== 0) {
+//       // Start new selection
+//       setStartDate(date);
+//       setEndDate(new Date(0)); // Reset end date
+//     } else if (date < startDate) {
+//       // Selected date is before start date, make it the new start date
+//       setStartDate(date);
+//     } else {
+//       // Complete the range
+//       setEndDate(date);
+//       // Don't close the dropdown - will close on Enter key
+//     }
+//   };
+
+//   // Function to navigate to previous month
+//   const goToPreviousMonth = () => {
+//     setCurrentMonthOffset(currentMonthOffset - 1);
+//   };
+
+//   // Function to navigate to next month
+//   const goToNextMonth = () => {
+//     setCurrentMonthOffset(currentMonthOffset + 1);
+//   };
+
+//   // Function to toggle the calendar visibility
+//   const toggleCalendar = (dropdown: "start" | "end") => {
+//     setActiveDropdown(activeDropdown === dropdown ? null : dropdown);
+//   };
+
+//   // Function to handle time change
+//   const handleTimeChange = (time: string, type: "start" | "end") => {
+//     if (type === "start") {
+//       setStartTime(time);
+//     } else {
+//       setEndTime(time);
+//     }
+//   };
+
+//   // Render calendar days
+//   const renderCalendarDays = (monthData: any, monthIndex: number) => {
+//     const days = [];
+//     const year = monthData.year;
+//     const month = monthData.index;
+
+//     // Add days from previous month to fill the first row
+//     for (let i = 0; i < monthData.firstDay; i++) {
+//       const day = monthData.prevMonthDays - monthData.firstDay + i + 1;
+//       const date = new Date(
+//         month === 0 ? year - 1 : year,
+//         month === 0 ? 11 : month - 1,
+//         day
+//       );
+//       days.push(
+//         <div
+//           key={`prev-${i}`}
+//           className="flex items-center justify-center h-10 w-10 text-gray-400"
+//         >
+//           {day}
+//         </div>
+//       );
+//     }
+
+//     // Add days of current month
+//     for (let i = 1; i <= monthData.days; i++) {
+//       const date = new Date(year, month, i);
+//       const isSelected = isDateSelected(date);
+//       const inRange = isDateInRange(date);
+
+//       days.push(
+//         <div
+//           key={`current-${i}`}
+//           onClick={() => handleDateSelect(date)}
+//           className={cn(
+//             "flex items-center justify-center h-8 w-8 rounded-full cursor-pointer m-1",
+//             isSelected && "bg-black text-white",
+//             inRange && "bg-gray-200",
+//             !isSelected && !inRange && "hover:bg-gray-100"
+//           )}
+//         >
+//           {i}
+//         </div>
+//       );
+//     }
+
+//     // Add days from next month to fill the last row
+//     const totalCells = 42; // 6 rows × 7 days
+//     const remainingCells = totalCells - (monthData.firstDay + monthData.days);
+
+//     for (let i = 1; i <= remainingCells; i++) {
+//       days.push(
+//         <div
+//           key={`next-${i}`}
+//           className="flex items-center justify-center h-10 w-10 text-gray-400"
+//         >
+//           {i}
+//         </div>
+//       );
+//     }
+
+//     return days;
+//   };
+
+//   return (
+//     <div className="w-full max-w-3xl mx-auto">
+//       <div className="p-1">
+//         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+//           {/* Start Date Dropdown */}
+//           <div className="relative">
+//             <button
+//               onClick={() => toggleCalendar("start")}
+//               className="w-full flex items-center justify-between px-3 py-2 border border-gray-300 rounded-md text-sm"
+//             >
+//               <span>{formatDate(startDate)}</span>
+//               <ChevronDown className="h-4 w-4 text-gray-500" />
+//             </button>
+//           </div>
+
+//           {/* End Date Dropdown */}
+//           <div className="relative">
+//             <button
+//               onClick={() => toggleCalendar("end")}
+//               className="w-full flex items-center justify-between px-3 py-2 border border-gray-300 rounded-md text-sm"
+//             >
+//               <span>{formatDate(endDate)}</span>
+//               <ChevronDown className="h-4 w-4 text-gray-500" />
+//             </button>
+//           </div>
+//         </div>
+
+//         {/* Calendar Dropdown */}
+//         {activeDropdown !== null && (
+//           <div className="mt-2 bg-white border border-gray-200 rounded-lg shadow-lg p-2 absolute z-10 left-0 right-0 md:w-auto md:left-auto md:mr-24">
+//             {/* Calendar Header with Navigation */}
+//             <div className="flex items-center justify-between mb-2">
+//               <button
+//                 onClick={goToPreviousMonth}
+//                 className="p-1 rounded-full hover:bg-gray-100"
+//               >
+//                 <ChevronLeft className="h-4 w-4" />
+//               </button>
+
+//               <div className="flex-1 grid grid-cols-2 gap-2 text-center">
+//                 <h2 className="text-xs font-normal">
+//                   {calendarData.currentMonth.name}{" "}
+//                   {calendarData.currentMonth.year}
+//                 </h2>
+//                 <h2 className="text-xs font-normal hidden sm:block">
+//                   {calendarData.nextMonth.name} {calendarData.nextMonth.year}
+//                 </h2>
+//               </div>
+
+//               <button
+//                 onClick={goToNextMonth}
+//                 className="p-1 rounded-full hover:bg-gray-100"
+//               >
+//                 <ChevronRight className="h-4 w-4" />
+//               </button>
+//             </div>
+
+//             {/* Calendar Grid */}
+//             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+//               {/* First Month */}
+//               <div>
+//                 {/* Weekday Headers */}
+//                 <div className="grid grid-cols-7 mb-1">
+//                   {["M", "T", "W", "T", "F", "S", "S"].map((day, i) => (
+//                     <div
+//                       key={i}
+//                       className="flex items-center justify-center h-6 text-xs font-medium"
+//                     >
+//                       {day}
+//                     </div>
+//                   ))}
+//                 </div>
+
+//                 {/* Calendar Days */}
+//                 <div className="grid grid-cols-7">
+//                   {renderCalendarDays(calendarData.currentMonth, 0)}
+//                 </div>
+//               </div>
+
+//               {/* Second Month - Hidden on mobile, visible on sm breakpoint and up */}
+//               <div className="hidden sm:block">
+//                 {/* Weekday Headers */}
+//                 <div className="grid grid-cols-7 mb-1">
+//                   {["M", "T", "W", "T", "F", "S", "S"].map((day, i) => (
+//                     <div
+//                       key={i}
+//                       className="flex items-center justify-center h-6 text-xs font-medium"
+//                     >
+//                       {day}
+//                     </div>
+//                   ))}
+//                 </div>
+
+//                 {/* Calendar Days */}
+//                 <div className="grid grid-cols-7">
+//                   {renderCalendarDays(calendarData.nextMonth, 1)}
+//                 </div>
+//               </div>
+//             </div>
+
+//             {/* Time Selection */}
+//             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-3">
+//               <div>
+//                 <p className="text-xs font-medium mb-1">Pick-up time</p>
+//                 <input
+//                   type="text"
+//                   value={startTime}
+//                   onChange={(e) => handleTimeChange(e.target.value, "start")}
+//                   className="w-full px-2 py-1 text-sm border border-gray-300 rounded-md"
+//                   placeholder="Enter time"
+//                 />
+//               </div>
+//               <div>
+//                 <p className="text-xs font-medium mb-1">Drop-off time</p>
+//                 <input
+//                   type="text"
+//                   value={endTime}
+//                   onChange={(e) => handleTimeChange(e.target.value, "end")}
+//                   className="w-full px-2 py-1 text-sm border border-gray-300 rounded-md"
+//                   placeholder="Enter time"
+//                 />
+//               </div>
+//             </div>
+            
+//             {/* Help text for Enter key */}
+//             <div className="mt-3 text-xs text-gray-500 text-center">
+//               Press Enter key to confirm selection
+//             </div>
+//           </div>
+//         )}
+//       </div>
+//     </div>
+//   );
+// }
